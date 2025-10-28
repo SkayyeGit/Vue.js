@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Games Showcase</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <div id="app" class="app-root">
+      <header class="topbar">
+        <h1>Games Showcase</h1>
+        <p class="subtitle">Explore jeux vidéo — recherche, filtres, tri, et lecture automatique</p>
+      </header>
+
+      <section class="controls-panel">
+        <div class="row">
+          <input v-model="query" placeholder="Rechercher un jeu, tag ou description..." class="search" />
+          <select v-model="platformFilter">
+            <option value="">Toutes plateformes</option>
+            <option v-for="p in platforms" :key="p" :value="p">{{ p }}</option>
+          </select>
+          <select v-model="genreFilter">
+            <option value="">Tous les genres</option>
+            <option v-for="g in genres" :key="g" :value="g">{{ g }}</option>
+          </select>
+
+          <select v-model="sortBy">
+            <option value="title">Trier: Titre</option>
+            <option value="year">Trier: Année</option>
+            <option value="rating">Trier: Note</option>
+          </select>
+
+          <div class="view-toggle">
+            <button :class="{active: viewMode==='grid'}" @click="viewMode='grid'">Grille</button>
+            <button :class="{active: viewMode==='list'}" @click="viewMode='list'">Liste</button>
+          </div>
+
+          <label class="autoplay">
+            <input type="checkbox" v-model="autoplayEnabled" /> Autoplay
+          </label>
+        </div>
+
+        <div class="row row-compact">
+          <label>Rating: <strong>{{ ratingRange[0] }}–{{ ratingRange[1] }}</strong></label>
+          <input type="range" v-model.number="ratingRange[0]" min="0" max="10" />
+          <input type="range" v-model.number="ratingRange[1]" min="0" max="10" />
+        </div>
+      </section>
+
+      <main class="main-content">
+        <aside class="list-panel" :class="viewMode">
+          <div class="list-grid" v-if="viewMode==='grid'">
+            <article class="media-card" v-for="(m, i) in filteredAndSorted" :key="m.id" @click="selectMedia(i)">
+              <img :src="m.img" :alt="m.title"/>
+              <div class="meta">
+                <h3>{{ m.title }}</h3>
+                <p class="muted">{{ m.platform }} • {{ m.year }}</p>
+                <div class="tags-small"><span class="tag-small" v-for="t in m.tags" :key="t">{{ t }}</span></div>
+              </div>
+            </article>
+          </div>
+
+          <div class="list-list" v-else>
+            <div class="list-item" v-for="(m, i) in filteredAndSorted" :key="m.id" @click="selectMedia(i)">
+              <img :src="m.img" :alt="m.title" />
+              <div>
+                <h3>{{ m.title }} <small class="muted">({{ m.platform }})</small></h3>
+                <p class="muted">{{ m.year }} • Rating: {{ m.rating }} • {{ m.desc.substring(0,120) }}...</p>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <section class="viewer-panel">
+          <transition name="fade" mode="out-in">
+            <div v-if="current" class="viewer-card" :key="current.id">
+              <transition name="slide">
+                <img :src="current.img" :alt="current.title" class="viewer-img"/>
+              </transition>
+              <div class="viewer-body">
+                <h2>{{ current.title }} <span class="title-muted">{{ current.developer ? current.developer : '' }}</span></h2>
+                <p class="desc">{{ current.desc }}</p>
+
+              <div class="viewer-meta">
+                <div><strong>Plateforme:</strong> {{ current.platform }}</div>
+                <div><strong>Genre:</strong> {{ current.genre }}</div>
+                <div><strong>Rating:</strong> {{ current.rating }}/10</div>
+                <div><strong>Année:</strong> {{ current.year }}</div>
+              </div>
+
+              <div class="viewer-controls">
+                <button @click="prev">◀ Précédent</button>
+                <button @click="togglePlay">{{ autoplayEnabled ? 'Pause' : 'Play' }}</button>
+                <button @click="next">Suivant ▶</button>
+              </div>
+            </div>
+          </div>
+          <div v-else class="viewer-empty">Aucun élément sélectionné.</div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <small>Prototype éducatif — images et données d'exemple utilisées pour la démo.</small>
+      </footer>
+    </div>
+
+  <script src="data/games.js"></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>
